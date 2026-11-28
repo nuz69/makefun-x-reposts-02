@@ -24,4 +24,17 @@ try {
   process.exit(1);
 }
 
+// Fail fast on a malformed list instead of copying garbage to the output.
+let parsed: unknown;
+try {
+  parsed = JSON.parse(posts.toString('utf8'));
+} catch (err) {
+  console.error(`POSTS.json is not valid JSON: ${(err as Error).message}`);
+  process.exit(1);
+}
+if (!parsed || typeof parsed !== 'object' || !Array.isArray((parsed as { posts?: unknown }).posts)) {
+  console.error('POSTS.json must be an object with a "posts" array of post addresses');
+  process.exit(1);
+}
+
 writeFileSync(join(outDir, 'POSTS.json'), posts);
